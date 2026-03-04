@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity VR Setup Guide — Two Wattmeter Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #07090f;
+  --surface: #0d1117;
+  --card: #111827;
+  --border: #1f2937;
+  --blue: #3b82f6;
+  --cyan: #06b6d4;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --text: #e2e8f0;
+  --muted: #6b7280;
+  --code-bg: #0d1b2a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  line-height: 1.6;
+}
+
+/* ── SIDEBAR NAV ── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  overflow-y: auto;
+  z-index: 100;
+}
+.sidebar-logo {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cyan);
+  font-family: 'JetBrains Mono', monospace;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all 0.18s;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+.nav-item:hover, .nav-item.active {
+  color: var(--text);
+  background: rgba(59,130,246,0.08);
+  border-left-color: var(--blue);
+}
+.nav-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── MAIN ── */
+.main {
+  margin-left: 220px;
+  padding: 0 48px 100px;
+  max-width: 960px;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 64px 0 48px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 56px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  background: rgba(6,182,212,0.08);
+  border: 1px solid rgba(6,182,212,0.2);
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 14px;
+  letter-spacing: -0.5px;
+}
+.hero h1 span { color: var(--blue); }
+.hero p {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+.phase-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.phase-pill {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.phase-pill:hover { filter: brightness(1.2); }
+
+/* ── PHASE SECTION ── */
+.phase-section {
+  margin-bottom: 64px;
+  scroll-margin-top: 24px;
+}
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.phase-number {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.phase-title { font-size: 24px; font-weight: 600; color: #fff; }
+.phase-subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+/* ── STEP CARDS ── */
+.steps-list { display: flex; flex-direction: column; gap: 12px; }
+.step {
+  display: flex;
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  transition: border-color 0.18s;
+  cursor: default;
+}
+.step:hover { border-color: rgba(59,130,246,0.4); }
+.step-n {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(59,130,246,0.15);
+  color: var(--blue);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-content { flex: 1; }
+.step-title-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 4px;
+}
+.step-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid #1e3a5f;
+  border-left: 3px solid var(--cyan);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 10px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #7dd3fc;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ── TABLE ── */
+.setup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 14px 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.setup-table th {
+  background: #1e3a5f;
+  color: #fff;
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.setup-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: #cbd5e1;
+  vertical-align: top;
+  background: var(--card);
+}
+.setup-table tr:last-child td { border-bottom: none; }
+.setup-table td:first-child { color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+/* ── CALLOUT ── */
+.callout {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.callout.info  { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); color: #93c5fd; }
+.callout.warn  { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #fcd34d; }
+.callout.tip   { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: #6ee7b7; }
+.callout-icon  { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── CHECKLIST ── */
+.checklist { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.check-item:hover { border-color: rgba(16,185,129,0.4); }
+.check-item.done {
+  color: var(--green);
+  border-color: rgba(16,185,129,0.3);
+  background: rgba(16,185,129,0.05);
+}
+.check-item.done .check-box { background: var(--green); border-color: var(--green); }
+.check-item.done .check-box::after { opacity: 1; }
+.check-box {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  position: relative;
+  transition: all 0.15s;
+}
+.check-box::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.check-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 24px;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-bar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 48px;
+  margin-left: 220px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.progress-label { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+.progress-track { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); border-radius: 2px; transition: width 0.3s; }
+
+/* ── DEPLOY CARDS ── */
+.deploy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+.deploy-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: border-color 0.18s;
+}
+.deploy-card:hover { border-color: rgba(139,92,246,0.4); }
+.deploy-icon { font-size: 28px; margin-bottom: 10px; }
+.deploy-title { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+.deploy-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.deploy-tag { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+
+/* ── SEPARATOR ── */
+.sep { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 0 20px 80px; }
+  .progress-bar-wrap { margin-left: 0; }
+  .deploy-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">⚡ VR Lab Setup</div>
+  <a class="nav-item active" href="#phase1" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#3b82f6"></span> Phase 1 · Install
+  </a>
+  <a class="nav-item" href="#phase2" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#10b981"></span> Phase 2 · Scene
+  </a>
+  <a class="nav-item" href="#phase3" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#f59e0b"></span> Phase 3 · Scripts
+  </a>
+  <a class="nav-item" href="#phase4" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#06b6d4"></span> Phase 4 · Testing
+  </a>
+  <a class="nav-item" href="#phase5" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#8b5cf6"></span> Phase 5 · Deploy
+  </a>
+  <a class="nav-item" href="#checklist" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#ef4444"></span> Checklist
+  </a>
+</nav>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar-wrap">
+  <span class="progress-label" id="progressLabel">0 / 16 complete</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">⚡ UNITY VR SETUP GUIDE</div>
+    <h1>From Scripts to<br><span>Deployed VR Lab</span></h1>
+    <p>Complete step-by-step guide to set up your Two Wattmeter VR project in Unity and deploy it to Meta Quest, PC VR, or WebXR.</p>
+    <div class="phase-pills">
+      <a href="#phase1" class="phase-pill" style="color:#3b82f6;border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.08)">📦 Install & Configure</a>
+      <a href="#phase2" class="phase-pill" style="color:#10b981;border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.08)">🏗️ Scene Setup</a>
+      <a href="#phase3" class="phase-pill" style="color:#f59e0b;border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.08)">🔗 Wire Scripts</a>
+      <a href="#phase5" class="phase-pill" style="color:#8b5cf6;border-color:rgba(139,92,246,0.3);background:rgba(139,92,246,0.08)">🚀 Deploy</a>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PHASE 1 ═══════════════ -->
+  <section class="phase-section" id="phase1">
+    <div class="phase-header">
+      <div class="phase-number" style="background:rgba(59,130,246,0.15);color:#3b82f6;">01</div>
+      <div>
+        <div class="phase-title">Installation & Project Setup</div>
+        <div class="phase-subtitle">Install Unity Hub, create project, install packages</div>
+      </div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-content">
+          <div class="step-title-text">Download & Install Unity Hub</div>
+          <div class="step-desc">Go to unity.com/download → install Unity Hub. Then Installs → Add → Unity 2022.3 LTS.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-content">
+          <div class="step-title-text">Add Required Modules During Install</div>
+          <div class="step-desc">Check these during Unity installation: Android Build Support + Android SDK/NDK Tools (for Quest) and Windows Build Support IL2CPP (for PC VR).</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-content">
+          <div class="step-title-text">Create New URP Project</div>
+          <div class="step-desc">Unity Hub → New Project → Template: <strong style="color:#06b6d4">3D (URP)</strong> — NOT the standard 3D template. Name: TwoWattmeterVRLab.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-content">
+          <div class="step-title-text">Install Packages via Package Manager</div>
+          <div class="step-desc">Window → Package Manager → Unity Registry. Install in this order:</div>
+          <table class="setup-table" style="margin-top:10px">
+            <thead><tr><th>Package</th><th>Version</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>XR Plugin Management</td><td>4.4.x</td><td>Required first</td></tr>
+              <tr><td>XR Interaction Toolkit</td><td>2.5.x</td><td>Import Sample Assets when prompted</td></tr>
+              <tr><td>OpenXR Plugin</td><td>1.9.x</td><td>For headset communication</td></tr>
+              <tr><td>TextMeshPro</td><td>3.0.x</td><td>Import TMP Essentials popup</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">5</div>
+        <div class="step-content">
+          <div class="step-title-text">Configure XR Plugin Management</div>
+          <div class="step-desc">Edit → Project Settings → XR Plug-in Management. On <strong style="color:#3b82f6">PC tab</strong>: enable OpenXR. On <strong style="color:#10b981">Android tab</strong>: enable OpenXR (or Oculus). Add Oculus Touch Controller Profile under Interaction Profiles.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <span>You MUST use the <strong>3D (URP)</strong> template. The standard 3D template will cause visual issues in VR and is not supported by XR Interaction Toolkit.</span>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <!-- ═══════════════ PHASE 2 ═══════════════ -->
+  <section class="phase-section" id="phase2">
+    <div class="phase-header">
+      <div class="phase-number" style="background:rgba(16,185,129,0.15);color:#10b981;">02</div>
+      <div>
+        <div class="phase-title">Scene Setup in Unity</div>
+        <div class="phase-subtitle">Create lab room, wattmeters, wires, and UI panels</div>
+      </div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-content">
+          <div class="step-title-text">Import the 5 C# Scripts</div>
+          <div class="step-desc">Copy all scripts into <span style="color:#06b6d4;font-family:'JetBrains Mono',monospace">Assets/Scripts/</span> folder. Unity will auto-compile. Console should show 0 errors.</div>
+          <div class="code-block">Assets/Scripts/
+├── TwoWattmeterSystem.cs
+├── VRWireConnector.cs
+├── WattmeterDisplay.cs
+├── ResultsPanel.cs
+└── LabManager.cs</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-content">
+          <div class="step-title-text">Create New Scene → Add XR Origin</div>
+          <div class="step-desc">File → New Scene (Basic URP). Delete default Main Camera. Then right-click Hierarchy → XR → <strong style="color:#06b6d4">XR Origin (Action-based)</strong>. Set Tracking Origin Mode = Floor.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-content">
+          <div class="step-title-text">Create the GameManager</div>
+          <div class="step-desc">Right-click Hierarchy → Create Empty → name it <span style="color:#06b6d4;font-family:'JetBrains Mono',monospace">GameManager</span>. Add Components: TwoWattmeterSystem + LabManager.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-content">
+          <div class="step-title-text">Build the Lab Room</div>
+          <div class="step-desc">Add a Plane (Floor) scaled 10×1×10. Add Cube walls. Create a bench: Cube scaled (3, 0.05, 1) at Y=0.9. Apply materials. Or import a free lab environment from Unity Asset Store.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">5</div>
+        <div class="step-content">
+          <div class="step-title-text">Create Wattmeter GameObjects (W1 & W2)</div>
+          <div class="step-desc">For each wattmeter — create an Empty parent, add child: Body (Cube), Screen (Quad + TextMeshPro), Needle (thin Cube), Label (TMP 3D Text), CC Terminal (Empty), VC Terminal (Empty). Attach WattmeterDisplay.cs to parent.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">6</div>
+        <div class="step-content">
+          <div class="step-title-text">Create Wire GameObjects</div>
+          <div class="step-desc">For each wire: Create Empty → add Cylinder child (visual) → add XRGrabInteractable → add VRWireConnector.cs → set WireType + SnapTarget. Create 7 wires total:</div>
+          <table class="setup-table" style="margin-top:10px">
+            <thead><tr><th>Wire Name</th><th>Wire Type</th><th>Color</th></tr></thead>
+            <tbody>
+              <tr><td>Wire_W1_CC</td><td>W1_Current</td><td>Red</td></tr>
+              <tr><td>Wire_W1_VC</td><td>W1_Voltage</td><td>Orange</td></tr>
+              <tr><td>Wire_W2_CC</td><td>W2_Current</td><td>Blue</td></tr>
+              <tr><td>Wire_W2_VC</td><td>W2_Voltage</td><td>Yellow</td></tr>
+              <tr><td>Wire_LoadA</td><td>LoadPhaseA</td><td>Red</td></tr>
+              <tr><td>Wire_LoadB</td><td>LoadPhaseB</td><td>Yellow</td></tr>
+              <tr><td>Wire_LoadC</td><td>LoadPhaseC</td><td>Blue</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">7</div>
+        <div class="step-content">
+          <div class="step-title-text">Create Results UI Canvas</div>
+          <div class="step-desc">Right-click → UI → Canvas. Set Render Mode = <strong style="color:#f59e0b">World Space</strong>. Scale = 0.005 on all axes. Position floating above bench. Add TextMeshPro UI labels. Attach ResultsPanel.cs.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <span>Create one wire as a prefab first (Assets → Create → Prefab). Then duplicate it for each wire variant — much faster than starting from scratch each time.</span>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <!-- ═══════════════ PHASE 3 ═══════════════ -->
+  <section class="phase-section" id="phase3">
+    <div class="phase-header">
+      <div class="phase-number" style="background:rgba(245,158,11,0.15);color:#f59e0b;">03</div>
+      <div>
+        <div class="phase-title">Connecting Scripts in the Inspector</div>
+        <div class="phase-subtitle">Assign all references — this is the most critical phase</div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <span>Every field that shows <strong>None (Missing)</strong> in the Inspector must be filled. Missing references = NullReferenceException errors at runtime.</span>
+    </div>
+
+    <div class="steps-list" style="margin-top:16px">
+      <div class="step">
+        <div class="step-n">W1</div>
+        <div class="step-content">
+          <div class="step-title-text">WattmeterDisplay.cs on Wattmeter_W1</div>
+          <table class="setup-table" style="margin-top:8px">
+            <thead><tr><th>Field</th><th>Drag From Hierarchy</th></tr></thead>
+            <tbody>
+              <tr><td>ID</td><td>Select W1 from dropdown</td></tr>
+              <tr><td>Digital Readout</td><td>W1 → Screen → TextMeshPro component</td></tr>
+              <tr><td>Label Text</td><td>W1 → Label → TextMeshPro component</td></tr>
+              <tr><td>Needle Transform</td><td>W1 → Needle GameObject</td></tr>
+              <tr><td>Display Backlight</td><td>W1 → Screen → MeshRenderer</td></tr>
+              <tr><td>Max Watts</td><td>Type: 5000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-n">W2</div>
+        <div class="step-content">
+          <div class="step-title-text">WattmeterDisplay.cs on Wattmeter_W2</div>
+          <div class="step-desc">Same as W1 above — but set ID = <strong style="color:#f59e0b">W2</strong> in the dropdown. Drag W2's own child objects.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-n">GM</div>
+        <div class="step-content">
+          <div class="step-title-text">TwoWattmeterSystem.cs on GameManager</div>
+          <table class="setup-table" style="margin-top:8px">
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Line Voltage</td><td>415</td></tr>
+              <tr><td>Load Impedance Ohms</td><td>10</td></tr>
+              <tr><td>Phase Angle Deg</td><td>30</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-n">Wire</div>
+        <div class="step-content">
+          <div class="step-title-text">VRWireConnector.cs on each Wire</div>
+          <div class="step-desc">For each wire: set Wire Type from dropdown → drag the matching Terminal Empty into Snap Target → set Snap Distance = 0.05. Drag connect/disconnect audio clips.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-n">UI</div>
+        <div class="step-content">
+          <div class="step-title-text">ResultsPanel.cs on Canvas</div>
+          <div class="step-desc">Drag each TextMeshPro UI label into the corresponding field: W1Text, W2Text, TotalPowerText, ReactivePowerText, ApparentPowerText, PowerFactorText, PhaseAngleText, StatusText, and the PF formula texts.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <!-- ═══════════════ PHASE 4 ═══════════════ -->
+  <section class="phase-section" id="phase4">
+    <div class="phase-header">
+      <div class="phase-number" style="background:rgba(6,182,212,0.15);color:#06b6d4;">04</div>
+      <div>
+        <div class="phase-title">Testing in Unity Editor</div>
+        <div class="phase-subtitle">Verify calculations and interactions before building</div>
+      </div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-content">
+          <div class="step-title-text">Press Play — Test Calculations</div>
+          <div class="step-desc">Click the Play ▶ button. In the Inspector, manually tick all 4 checkboxes in TwoWattmeterSystem: wattmeter1Connected, wattmeter2Connected, loadConnected, supplyConnected = true. Watch W1 and W2 update.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-content">
+          <div class="step-title-text">Verify Formula Accuracy</div>
+          <div class="step-desc">With PhaseAngle = 30°, VL = 415V, Load = 10Ω: W1 should ≈ 17,225 W, W2 ≈ 10,392 W, Total P ≈ 27,617 W, PF = 0.866. If different — check the script is attached correctly.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-content">
+          <div class="step-title-text">Add XR Device Simulator (No Headset)</div>
+          <div class="step-desc">Hierarchy → right-click → XR → XR Device Simulator. Press Play. Use <span style="color:#06b6d4;font-family:'JetBrains Mono',monospace">Left Shift</span> = left hand, <span style="color:#06b6d4;font-family:'JetBrains Mono',monospace">Space</span> = right hand, <span style="color:#06b6d4;font-family:'JetBrains Mono',monospace">G</span> = grip, <span style="color:#06b6d4;font-family:'JetBrains Mono',monospace">T</span> = trigger. Test wire grabbing.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <!-- ═══════════════ PHASE 5 ═══════════════ -->
+  <section class="phase-section" id="phase5">
+    <div class="phase-header">
+      <div class="phase-number" style="background:rgba(139,92,246,0.15);color:#8b5cf6;">05</div>
+      <div>
+        <div class="phase-title">Build & Deployment</div>
+        <div class="phase-subtitle">Choose your platform and deploy</div>
+      </div>
+    </div>
+
+    <div class="deploy-grid">
+      <div class="deploy-card">
+        <div class="deploy-icon">🥽</div>
+        <div class="deploy-title">Meta Quest 2/3</div>
+        <div class="deploy-sub">Best for standalone VR — no PC needed during use</div>
+        <span class="deploy-tag" style="background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3)">RECOMMENDED</span>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-icon">🖥️</div>
+        <div class="deploy-title">PC VR (SteamVR)</div>
+        <div class="deploy-sub">High visual fidelity — PC stays connected</div>
+        <span class="deploy-tag" style="background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3)">HIGH QUALITY</span>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-icon">🌐</div>
+        <div class="deploy-title">WebXR</div>
+        <div class="deploy-sub">Browser-based — easy sharing, limited haptics</div>
+        <span class="deploy-tag" style="background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3)">ACCESSIBLE</span>
+      </div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step">
+        <div class="step-n">①</div>
+        <div class="step-content">
+          <div class="step-title-text">Meta Quest — Enable Developer Mode on Headset</div>
+          <div class="step-desc">In headset: Settings → Developer → Developer Mode = ON. Connect Quest to PC via USB-C. In headset: Allow USB Debugging → Allow.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">②</div>
+        <div class="step-content">
+          <div class="step-title-text">Switch Platform to Android</div>
+          <div class="step-desc">File → Build Settings → select Android → Click Switch Platform. Wait 1–2 minutes for Unity to reimport assets.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">③</div>
+        <div class="step-content">
+          <div class="step-title-text">Configure Player Settings for Quest</div>
+          <table class="setup-table" style="margin-top:8px">
+            <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Package Name</td><td>com.yourname.twowattmeterlab</td></tr>
+              <tr><td>Minimum API Level</td><td>Android 10 (API 29)</td></tr>
+              <tr><td>Scripting Backend</td><td>IL2CPP</td></tr>
+              <tr><td>Target Architectures</td><td>ARM64 only</td></tr>
+              <tr><td>Color Space</td><td>Linear</td></tr>
+              <tr><td>Graphics APIs</td><td>Vulkan (remove OpenGL ES)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">④</div>
+        <div class="step-content">
+          <div class="step-title-text">Build and Run</div>
+          <div class="step-desc">In Build Settings, click <strong style="color:#10b981">Build And Run</strong>. Choose output file name: TwoWattmeterLab.apk. Unity compiles (5–15 min first build) and installs directly to the connected Quest. Put on headset — lab launches!</div>
+          <div class="code-block">Build time: ~5–15 minutes (first build)
+          ~2–5 minutes (incremental builds)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <span>For PC VR: switch to <strong>Windows (PC)</strong> platform instead of Android. Set Scripting Backend = IL2CPP, Architecture = x86_64. Enable OpenXR under Windows in XR Plugin Management.</span>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <!-- ═══════════════ CHECKLIST ═══════════════ -->
+  <section class="phase-section" id="checklist">
+    <div class="phase-header">
+      <div class="phase-number" style="background:rgba(239,68,68,0.15);color:#ef4444;">✓</div>
+      <div>
+        <div class="phase-title">Pre-Deploy Checklist</div>
+        <div class="phase-subtitle">Click each item to mark as done — track your progress</div>
+      </div>
+    </div>
+
+    <div class="checklist" id="checklist-items">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">01</span><span>Unity 2022.3 LTS installed with Android module</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">02</span><span>URP project created (NOT standard 3D template)</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">03</span><span>XR Plugin Management installed & configured</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">04</span><span>XR Interaction Toolkit 2.5.x installed + samples imported</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">05</span><span>TextMeshPro installed + TMP Essentials imported</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">06</span><span>All 5 C# scripts imported — Console shows 0 errors</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">07</span><span>LabScene created with XR Origin (Action-based) rig</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">08</span><span>GameManager has TwoWattmeterSystem + LabManager attached</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">09</span><span>W1 and W2 wattmeter objects built with WattmeterDisplay.cs</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">10</span><span>All 7 wire GameObjects with VRWireConnector + snap targets set</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">11</span><span>Results Canvas (World Space) with ResultsPanel.cs wired</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">12</span><span>All Inspector references assigned — no None/Missing fields</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">13</span><span>Play mode test passed — W1/W2 readings calculate correctly</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">14</span><span>Android platform selected in Build Settings</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">15</span><span>Player Settings: IL2CPP, ARM64, API 29, Vulkan, Linear</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-n">16</span><span>Quest Developer Mode ON, USB authorized — Build and Run executed</span></div>
+    </div>
+  </section>
+
+</div><!-- /main -->
+
+<script>
+const TOTAL = 16;
+
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = document.querySelectorAll('.check-item.done').length;
+  const pct = (done / TOTAL) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + TOTAL + ' complete';
+}
+
+function setActive(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Intersection observer for nav highlight
+const sections = document.querySelectorAll('.phase-section');
+const navItems = document.querySelectorAll('.nav-item');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => {
+        n.classList.toggle('active', n.getAttribute('href') === '#' + e.target.id);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
